@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111111">
+  <title>Jakobs Rezeptbuch</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div><p class="eyebrow">PERSÖNLICHE REZEPTSAMMLUNG</p><h1>Rezeptbuch</h1></div>
+    <button class="button primary" id="newRecipeBtn">＋ Rezept</button>
+  </header>
+  <main>
+    <section class="toolbar" aria-label="Rezepte filtern">
+      <label class="search"><span>⌕</span><input id="searchInput" type="search" placeholder="Rezepte suchen …" aria-label="Rezepte suchen"></label>
+      <select id="categoryFilter" aria-label="Kategorie filtern"><option value="">Alle Kategorien</option></select>
+      <label class="favorite-filter"><input id="favoritesOnly" type="checkbox"> Nur Favoriten</label>
+    </section>
+    <section id="recipeGrid" class="recipe-grid" aria-live="polite"></section>
+    <section id="emptyState" class="empty-state" hidden><h2>Noch keine Rezepte</h2><p>Importiere ein Rezept als JSON oder lege eines manuell an.</p><button class="button primary" id="emptyImportBtn">KI-Rezept importieren</button></section>
+  </main>
+  <footer class="footer">
+    <button class="button secondary" id="importBtn">KI-Rezept importieren</button>
+    <button class="button secondary" id="backupBtn">Backup exportieren</button>
+    <button class="button secondary" id="restoreBtn">Backup wiederherstellen</button>
+    <input id="importFile" type="file" accept=".json,application/json" hidden>
+    <input id="restoreFile" type="file" accept=".json,application/json" hidden>
+    <span id="status" role="status"></span>
+  </footer>
+
+  <dialog id="recipeDialog" class="dialog">
+    <form id="recipeForm" method="dialog">
+      <div class="dialog-heading"><div><p class="eyebrow">REZEPT</p><h2 id="formTitle">Neues Rezept</h2></div><button type="button" class="icon-button" data-close="recipeDialog" aria-label="Schließen">×</button></div>
+      <input type="hidden" id="recipeId">
+      <label>Rezeptname<input id="recipeName" required maxlength="120"></label>
+      <div class="form-row"><label>Kategorie<input id="recipeCategory" placeholder="z. B. Hauptgericht"></label><label>Portionen<input id="recipeServings" type="number" min="1" max="100" value="4"></label></div>
+      <label>Beschreibung<textarea id="recipeDescription" rows="2"></textarea></label>
+      <label>Zutaten <span class="hint">Eine Zutat pro Zeile: Menge | Einheit | Name</span><textarea id="recipeIngredients" rows="6" placeholder="400 | g | Lammhackfleisch&#10;2 | Stück | Auberginen" required></textarea></label>
+      <label>Zubereitung <span class="hint">Ein Schritt pro Zeile</span><textarea id="recipeSteps" rows="6" required></textarea></label>
+      <div class="dialog-actions"><button type="button" class="button secondary" data-close="recipeDialog">Abbrechen</button><button type="submit" class="button primary">Speichern</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="detailDialog" class="dialog detail-dialog"><div id="detailContent"></div></dialog>
+  <dialog id="jsonDialog" class="dialog">
+    <form id="jsonForm" method="dialog">
+      <div class="dialog-heading"><div><p class="eyebrow">DATENIMPORT</p><h2>KI-Rezept importieren</h2></div><button type="button" class="icon-button" data-close="jsonDialog" aria-label="Schließen">×</button></div>
+      <p class="muted">Füge hier das JSON im Format <code>recipe-app-import</code>, Version 1.0, ein.</p>
+      <textarea id="jsonInput" rows="14" spellcheck="false" placeholder="{ &quot;format&quot;: &quot;recipe-app-import&quot;, ... }" required></textarea>
+      <div class="dialog-actions"><button type="button" class="button secondary" data-close="jsonDialog">Abbrechen</button><button type="submit" class="button primary">Importieren</button></div>
+    </form>
+  </dialog>
+</body>
+</html>
