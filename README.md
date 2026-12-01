@@ -1,22 +1,27 @@
-# Jakobs Rezeptbuch – v0.1.1
+# Jakobs Rezeptbuch – v0.2.0
 
-Statische, lokale Rezept-App für GitHub Pages. Keine Anmeldung und kein Backend erforderlich.
+Statische, lokale Rezept-App. Kein Login, kein Backend und keine automatische Cloud-Synchronisierung.
 
 ## Dateien
-- `index.html` – Oberfläche
-- `styles.css` – Gestaltung
-- `app.js` – Anwendung und IndexedDB
-- `sample-import.json` – Testdatensatz für den KI-Import
+- `index.html` – App-Struktur und Dialoge
+- `styles.css` – responsives Layout (iPhone-Navigation unten, Desktop-Navigation links)
+- `app.js` – App-Logik und IndexedDB
+- `sample-import.json` – Beispiel für den KI-Rezeptimport
 - `CHANGELOG.md` – Versionshistorie
 
-## GitHub Pages
-Repository → Settings → Pages → Deploy from a branch → `main` → `/(root)` → Save. Alle Dateien liegen im Repository-Hauptverzeichnis.
+## Veröffentlichung mit GitHub Pages
+Alle Dateien im Repository-Hauptverzeichnis ablegen. Unter **Settings → Pages** `Deploy from a branch`, Branch `main`, Ordner `/(root)` auswählen und speichern.
+
+## Daten und Migration
+Die App verwendet weiterhin die IndexedDB-Datenbank `jakobs-rezeptbuch` und den Store `recipes`. Die Datenbankversion wird von 1 auf 2 erhöht; vorhandene Rezepte werden nicht gelöscht. Neue Felder (Status, Tags, Titelbild und Galerie) erhalten für ältere Rezepte sichere Standardwerte.
+
+Daten bleiben im jeweiligen Browser auf dem jeweiligen Gerät. Es gibt keinen Geräte-Sync. Backup/Wiederherstellung in den Einstellungen sichert Rezepte, Kategorien und eingebettete Bilder.
 
 ## KI-Rezeptimport
-Die App akzeptiert JSON mit `format: "recipe-app-import"`, `version: "1.0"` und einem Array `recipes`. Beispiel siehe `sample-import.json`. Der Import kann über den Button „KI-Rezept importieren“ durch Einfügen von JSON erfolgen.
+Die App akzeptiert JSON mit `format: "recipe-app-import"`, `version: "1.0"` und einem Array `recipes`. Die Daten werden vor dem Import geprüft. Gleichnamige Rezepte werden aktualisiert; Favoritenstatus und ursprüngliches Erstellungsdatum bleiben erhalten.
 
-## Speicherung und Backup
-Rezepte werden lokal im Browser in IndexedDB gespeichert. Die Daten werden nicht automatisch zwischen Geräten synchronisiert. Über „Backup exportieren“ kann eine JSON-Sicherung erstellt und über „Backup wiederherstellen“ zurückgespielt werden. Ein Browserwechsel, das Löschen der Website-Daten oder ein privater Browsermodus kann lokale Daten entfernen.
+## Bilder und Teilen
+Bilder werden beim Speichern auf maximal 1500 Pixel Kantenlänge verkleinert und als JPEG lokal gespeichert. Das Teilen verwendet den iOS-/Browser-Teilen-Dialog; falls nicht verfügbar, wird WhatsApp mit einer vorbereiteten Rezeptnachricht geöffnet.
 
-## Hinweis
-GitHub Pages stellt die App öffentlich bereit. Keine privaten Daten oder persönlichen Zugangsdaten in dieses Repository hochladen. Rezeptdaten liegen nicht im Repository, sondern lokal im Browser.
+## Kategorien
+Startkategorien: Hauptgericht, Vorspeise, Dessert, Backen und Beilagen. Sie können in den Einstellungen ergänzt, umbenannt und – sofern nicht in Benutzung – gelöscht werden.

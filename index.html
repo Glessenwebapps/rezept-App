@@ -2,56 +2,95 @@
 <html lang="de">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#111111">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f4f8f3">
+  <meta name="description" content="Jakobs Rezeptbuch – deine persönliche Rezeptsammlung">
   <title>Jakobs Rezeptbuch</title>
   <link rel="stylesheet" href="styles.css">
   <script src="app.js" defer></script>
 </head>
 <body>
-  <header class="topbar">
-    <div><p class="eyebrow">PERSÖNLICHE REZEPTSAMMLUNG</p><h1>Rezeptbuch</h1></div>
-    <button class="button primary" id="newRecipeBtn">＋ Rezept</button>
-  </header>
-  <main>
-    <section class="toolbar" aria-label="Rezepte filtern">
-      <label class="search"><span>⌕</span><input id="searchInput" type="search" placeholder="Rezepte suchen …" aria-label="Rezepte suchen"></label>
-      <select id="categoryFilter" aria-label="Kategorie filtern"><option value="">Alle Kategorien</option></select>
-      <label class="favorite-filter"><input id="favoritesOnly" type="checkbox"> Nur Favoriten</label>
-    </section>
-    <section id="recipeGrid" class="recipe-grid" aria-live="polite"></section>
-    <section id="emptyState" class="empty-state" hidden><h2>Noch keine Rezepte</h2><p>Importiere ein Rezept als JSON oder lege eines manuell an.</p><button class="button primary" id="emptyImportBtn">KI-Rezept importieren</button></section>
-  </main>
-  <footer class="footer">
-    <button class="button secondary" id="importBtn">KI-Rezept importieren</button>
-    <button class="button secondary" id="backupBtn">Backup exportieren</button>
-    <button class="button secondary" id="restoreBtn">Backup wiederherstellen</button>
-    <input id="importFile" type="file" accept=".json,application/json" hidden>
-    <input id="restoreFile" type="file" accept=".json,application/json" hidden>
-    <span id="status" role="status"></span>
-  </footer>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Hauptnavigation">
+      <a class="brand" href="#start" data-view="start" aria-label="Jakobs Rezeptbuch – Start">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M7 23c7-1 14-7 17-17 2 11-2 21-12 22-3 0-5-2-5-5Z"/><path d="M8 25c4-5 8-8 14-12"/></svg></span>
+        <span><strong>Jakobs</strong><small>REZEPTBUCH</small></span>
+      </a>
+      <nav class="side-nav">
+        <button class="nav-item active" data-view="start"><span>⌂</span>Start</button>
+        <button class="nav-item" data-view="recipes"><span>▤</span>Rezepte</button>
+        <button class="nav-item" data-view="favorites"><span>♡</span>Favoriten</button>
+      </nav>
+      <div class="sidebar-bottom"><button class="nav-item" data-view="settings"><span>⚙</span>Einstellungen</button><p>Deine Sammlung. Lokal gespeichert.</p></div>
+    </aside>
+
+    <main class="main-content">
+      <header class="mobile-header">
+        <a class="brand" href="#start" data-view="start"><span class="brand-mark"><svg viewBox="0 0 32 32"><path d="M7 23c7-1 14-7 17-17 2 11-2 21-12 22-3 0-5-2-5-5Z"/><path d="M8 25c4-5 8-8 14-12"/></svg></span><span><strong>Jakobs</strong><small>REZEPTBUCH</small></span></a>
+        <button class="button primary compact" id="newRecipeBtn">＋ Rezept</button>
+      </header>
+
+      <section id="startView" class="view active-view">
+        <div class="welcome-row"><div><p class="eyebrow">DEINE PERSÖNLICHE SAMMLUNG</p><h1>Was kochen wir heute?</h1><p class="lead">Deine Lieblingsrezepte an einem Ort.</p></div><button class="button primary desktop-new" id="newRecipeBtnDesktop">＋ Rezept hinzufügen</button></div>
+        <div class="quick-stats" id="quickStats"></div>
+        <section class="home-section"><div class="section-heading"><div><p class="eyebrow">WEITERENTDECKEN</p><h2>Zuletzt hinzugefügt</h2></div><button class="text-button" data-view="recipes">Alle Rezepte <span>→</span></button></div><div id="recentGrid" class="recipe-grid"></div><p id="recentEmpty" class="empty-hint" hidden>Noch keine Rezepte vorhanden. Füge dein erstes Rezept hinzu.</p></section>
+        <section class="home-section"><div class="section-heading"><div><p class="eyebrow">DEINE AUSWAHL</p><h2>Favoriten</h2></div><button class="text-button" data-view="favorites">Alle Favoriten <span>→</span></button></div><div id="homeFavorites" class="recipe-grid"></div><p id="favoritesEmpty" class="empty-hint" hidden>Markiere Rezepte mit dem Herz, um sie hier zu sammeln.</p></section>
+      </section>
+
+      <section id="recipesView" class="view">
+        <div class="page-heading"><div><p class="eyebrow">KOCHEN &amp; GENIESSEN</p><h1>Alle Rezepte</h1><p class="lead">Finde ein Rezept oder entdecke etwas Neues.</p></div><button class="button primary desktop-new" id="newRecipeBtnRecipes">＋ Rezept hinzufügen</button></div>
+        <div class="filter-panel"><label class="search-field"><span>⌕</span><input id="searchInput" type="search" placeholder="Name, Zutat oder Tag suchen …" aria-label="Rezepte suchen"></label><div class="filter-row"><select id="categoryFilter" aria-label="Kategorie"><option value="">Alle Kategorien</option></select><select id="statusFilter" aria-label="Rezeptstatus"><option value="">Alle Status</option><option value="idea">Idee</option><option value="recipe">Rezept vorhanden</option><option value="tried">Ausprobiert</option></select><label class="check-filter"><input id="favoritesOnly" type="checkbox"> Nur Favoriten</label></div></div>
+        <div class="list-heading"><span id="resultCount">0 Rezepte</span><select id="sortSelect" aria-label="Sortierung"><option value="recent">Neueste zuerst</option><option value="name">Name A–Z</option><option value="oldest">Älteste zuerst</option></select></div>
+        <div id="recipeGrid" class="recipe-grid"></div><p id="noResults" class="empty-hint" hidden>Keine passenden Rezepte gefunden. Passe deine Suche oder Filter an.</p>
+      </section>
+
+      <section id="favoritesView" class="view">
+        <div class="page-heading"><div><p class="eyebrow">DEINE MERKLISTE</p><h1>Favoriten</h1><p class="lead">Rezepte, die du schnell wiederfinden möchtest.</p></div></div>
+        <div id="favoritesGrid" class="recipe-grid"></div><p id="favoritesViewEmpty" class="empty-hint" hidden>Hier ist noch Platz für deine Favoriten. Tippe bei einem Rezept auf das Herz.</p>
+      </section>
+
+      <section id="settingsView" class="view">
+        <div class="page-heading"><div><p class="eyebrow">APP VERWALTEN</p><h1>Einstellungen</h1><p class="lead">Daten sichern, Kategorien verwalten und Informationen zur App.</p></div></div>
+        <div class="settings-grid">
+          <section class="settings-card"><div class="settings-icon">↥</div><div><h2>Backup &amp; Wiederherstellung</h2><p>Sichere deine Rezepte inklusive Titelbilder und Galerie oder stelle ein vorhandenes Backup wieder her.</p></div><div class="settings-actions"><button class="button primary" id="backupBtn">Backup erstellen</button><button class="button secondary" id="restoreBtn">Backup wiederherstellen</button><input id="restoreFile" type="file" accept=".json,application/json" hidden></div></section>
+          <section class="settings-card"><div class="settings-icon">✎</div><div><h2>Kategorien verwalten</h2><p>Die fünf Startkategorien kannst du jederzeit umbenennen oder ergänzen.</p></div><form id="categoryForm" class="category-add"><input id="newCategory" maxlength="40" placeholder="Neue Kategorie" aria-label="Neue Kategorie"><button class="button primary" type="submit">Hinzufügen</button></form><div id="categoryList" class="category-list"></div></section>
+          <section class="settings-card"><div class="settings-icon">⇄</div><div><h2>KI-Rezeptimport</h2><p>Füge einen von ChatGPT erstellten Rezeptdatensatz ein. Vorhandene Rezepte mit gleichem Namen werden aktualisiert.</p></div><button class="button secondary" id="importBtn">Rezeptdaten einfügen</button></section>
+          <section class="settings-card"><div class="settings-icon">◷</div><div><h2>Speicher &amp; Datenschutz</h2><p id="storageInfo">Rezepte werden lokal in diesem Browser gespeichert.</p><p class="small-note">Es gibt kein Benutzerkonto und keinen Server-Sync. Bei Gerätewechsel oder Löschen der Browserdaten benötigst du ein Backup.</p></section>
+          <section class="settings-card app-info"><div class="settings-icon">❋</div><div><h2>Über Jakobs Rezeptbuch</h2><p>Version 0.2.0 · Lokale Rezeptverwaltung</p><p class="small-note">Die App ist eine statische Web-App. Deine Rezeptdaten bleiben auf deinem Gerät.</p></div></section>
+        </div>
+        <p id="settingsStatus" class="settings-status" role="status"></p>
+      </section>
+
+      <footer class="app-footer"><span id="status" role="status">Bereit</span><span>Jakobs Rezeptbuch · 0.2.0</span></footer>
+    </main>
+  </div>
+
+  <nav class="mobile-nav" aria-label="Hauptnavigation"><button class="mobile-nav-item active" data-view="start"><span>⌂</span>Start</button><button class="mobile-nav-item" data-view="recipes"><span>▤</span>Rezepte</button><button class="mobile-nav-item" data-view="favorites"><span>♡</span>Favoriten</button><button class="mobile-nav-item" data-view="settings"><span>⚙</span>Einstellungen</button></nav>
 
   <dialog id="recipeDialog" class="dialog">
-    <form id="recipeForm" method="dialog">
-      <div class="dialog-heading"><div><p class="eyebrow">REZEPT</p><h2 id="formTitle">Neues Rezept</h2></div><button type="button" class="icon-button" data-close="recipeDialog" aria-label="Schließen">×</button></div>
+    <form id="recipeForm">
+      <div class="dialog-heading"><div><p class="eyebrow">DEIN REZEPT</p><h2 id="formTitle">Neues Rezept</h2></div><button type="button" class="icon-button" data-close="recipeDialog" aria-label="Schließen">×</button></div>
       <input type="hidden" id="recipeId">
-      <label>Rezeptname<input id="recipeName" required maxlength="120"></label>
-      <div class="form-row"><label>Kategorie<input id="recipeCategory" placeholder="z. B. Hauptgericht"></label><label>Portionen<input id="recipeServings" type="number" min="1" max="100" value="4"></label></div>
-      <label>Beschreibung<textarea id="recipeDescription" rows="2"></textarea></label>
-      <label>Zutaten <span class="hint">Eine Zutat pro Zeile: Menge | Einheit | Name</span><textarea id="recipeIngredients" rows="6" placeholder="400 | g | Lammhackfleisch&#10;2 | Stück | Auberginen" required></textarea></label>
-      <label>Zubereitung <span class="hint">Ein Schritt pro Zeile</span><textarea id="recipeSteps" rows="6" required></textarea></label>
+      <label>Rezeptname<input id="recipeName" required maxlength="120" placeholder="Wie heißt das Gericht?"></label>
+      <div class="form-row"><label>Kategorie<select id="recipeCategory" required></select></label><label>Status<select id="recipeStatus"><option value="idea">Idee</option><option value="recipe" selected>Rezept vorhanden</option><option value="tried">Ausprobiert</option></select></label></div>
+      <div class="form-row"><label>Portionen<input id="recipeServings" type="number" min="1" max="100" value="4"></label><label>Tags<input id="recipeTags" placeholder="z. B. schnell, vegetarisch"></label></div>
+      <label>Beschreibung<textarea id="recipeDescription" rows="2" placeholder="Kurze Beschreibung (optional)"></textarea></label>
+      <label>Zutaten <span class="hint">Eine Zutat pro Zeile: Menge | Einheit | Name. Beispiel: 200 | g | Mehl</span><textarea id="recipeIngredients" rows="6" placeholder="200 | g | Mehl&#10;2 | Stück | Eier"></textarea></label>
+      <label>Zubereitung <span class="hint">Ein Schritt pro Zeile</span><textarea id="recipeSteps" rows="6" placeholder="Zutaten vorbereiten.&#10;Alles vermengen und garen."></textarea></label>
+      <div class="image-fields"><label>Titelbild<input id="coverFile" type="file" accept="image/*"></label><label>Weitere Bilder<input id="galleryFiles" type="file" accept="image/*" multiple></label><p class="hint">Bilder werden für die lokale Speicherung verkleinert und ins Backup aufgenommen.</p><div id="currentImages" class="current-images"></div></div>
       <div class="dialog-actions"><button type="button" class="button secondary" data-close="recipeDialog">Abbrechen</button><button type="submit" class="button primary">Speichern</button></div>
     </form>
   </dialog>
 
   <dialog id="detailDialog" class="dialog detail-dialog"><div id="detailContent"></div></dialog>
   <dialog id="jsonDialog" class="dialog">
-    <form id="jsonForm" method="dialog">
+    <form id="jsonForm">
       <div class="dialog-heading"><div><p class="eyebrow">DATENIMPORT</p><h2>KI-Rezept importieren</h2></div><button type="button" class="icon-button" data-close="jsonDialog" aria-label="Schließen">×</button></div>
-      <p class="muted">Füge hier das JSON im Format <code>recipe-app-import</code>, Version 1.0, ein.</p>
+      <p class="muted">Füge JSON im Format <code>recipe-app-import</code>, Version 1.0, ein. Du kannst einen oder mehrere Rezepte gleichzeitig importieren.</p>
       <textarea id="jsonInput" rows="14" spellcheck="false" placeholder="{ &quot;format&quot;: &quot;recipe-app-import&quot;, ... }" required></textarea>
-      <div class="dialog-actions"><button type="button" class="button secondary" data-close="jsonDialog">Abbrechen</button><button type="submit" class="button primary">Importieren</button></div>
+      <div class="dialog-actions"><button type="button" class="button secondary" data-close="jsonDialog">Abbrechen</button><button type="submit" class="button primary">Prüfen &amp; importieren</button></div>
     </form>
   </dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
 </body>
 </html>

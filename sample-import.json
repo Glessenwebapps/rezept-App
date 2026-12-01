@@ -6,14 +6,14 @@
       "name": "Beispiel: Tomaten-Pasta",
       "description": "Ein einfacher Testdatensatz für den KI-Import.",
       "category": "Hauptgericht",
-      "cuisine": "Italienisch",
+      "status": "recipe",
       "tags": ["Pasta", "Schnell"],
       "servings": 2,
       "times": { "prepMinutes": 10, "cookMinutes": 15 },
       "ingredients": [
-        { "name": "Pasta", "quantity": 200, "unit": "g", "notes": null },
-        { "name": "Passierte Tomaten", "quantity": 400, "unit": "g", "notes": null },
-        { "name": "Olivenöl", "quantity": 1, "unit": "EL", "notes": null }
+        { "name": "Pasta", "quantity": 200, "unit": "g" },
+        { "name": "Passierte Tomaten", "quantity": 400, "unit": "g" },
+        { "name": "Olivenöl", "quantity": 1, "unit": "EL" }
       ],
       "steps": [
         { "number": 1, "instruction": "Pasta nach Packungsangabe kochen." },
