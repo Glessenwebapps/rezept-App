@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.1 – 2026-12-03
+- Runde Outline-Kategorie-Icons ergänzt; Hauptgericht mit Teller und Besteck.
+- Rezeptkarten auf Bild, Titel, Kategorie sowie optionale Zubereitungszeit und Portionen reduziert.
+- Vorbereitungs- und Garzeit als optionale Rezeptfelder ergänzt; bestehende Rezepte ohne Zeitangaben bleiben unverändert.
+- Rezeptideen als eigenen Schnellzugriff auf der Startseite ergänzt.
+- Detailansicht zeigt die Gesamtzeit, sofern Zeitangaben vorhanden sind.
+- IndexedDB-Datenbankversion 2 und vorhandene Rezeptdaten bleiben erhalten.
+
 ## 0.3.0 – 2026-12-03
 - Startseite mit zentraler Aktion **Neues Rezept** und Auswahl zwischen manueller Anlage und JSON-Import.
 - JSON-Import aus den Einstellungen in den Start-Workflow verschoben.

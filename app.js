@@ -1,4 +1,4 @@
-/* Jakobs Rezeptbuch – Version 0.3.0
+/* Jakobs Rezeptbuch – Version 0.3.1
    Local-first: IndexedDB, schema migration without deleting existing recipes. */
 (() => {
   'use strict';
@@ -76,6 +76,24 @@
   }
   function isComplete(r) { return Boolean(r.ingredients?.length && r.steps?.length); }
   function statusLabel(status) { return ({idea:'Idee',recipe:'Rezept vorhanden',tried:'Ausprobiert'})[status] || 'Rezept vorhanden'; }
+  function categoryIcon(name) {
+    const key = String(name || '').toLocaleLowerCase('de');
+    const paths = {
+      hauptgericht:'<circle cx="12" cy="12" r="8.2"/><circle cx="12" cy="12" r="5.6"/><path d="M3 4v7M1.5 4v3M4.5 4v3M3 11v9M21 4v16M21 4c-2 2-2 5 0 7"/>',
+      vorspeise:'<path d="M3 11h18c-.8 5-4 8-9 8s-8.2-3-9-8Z"/><path d="M5 8c1-2 2-2 3 0M10 7c1-2 2-2 3 0M15 8c1-2 2-2 3 0M12 19v2"/>',
+      dessert:'<path d="M4 17h16l-2-8H6l-2 8Z"/><path d="M6 9c0-2 2-3 6-3s6 1 6 3M4 17v3h16v-3M12 6V3M10 4h4"/>',
+      backen:'<path d="M4 14c0-5 3-9 8-9s8 4 8 9v5H4v-5Z"/><path d="M8 11c0-2 1-3 2-3M13 9c1-2 2-2 3-1M4 15h16"/>',
+      beilagen:'<path d="M12 21c-6-3-8-8-6-13 5 0 9 2 10 7 0 3-1 5-4 6Z"/><path d="M7 8c4 2 6 5 7 10M13 12c1-3 3-4 6-4 0 4-2 7-6 8"/>',
+      snack:'<path d="M4 8h16l-2 11H6L4 8Z"/><path d="M5 11h14M7 8l2-3h6l2 3M8 14h8"/>'
+    };
+    const icon = paths[key] || '<path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4"/>';
+    return '<span class="category-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' + icon + '</svg></span>';
+  }
+  function totalTime(r) {
+    const prep = r.times && r.times.prepMinutes != null && Number.isFinite(Number(r.times.prepMinutes)) ? Number(r.times.prepMinutes) : null;
+    const cook = r.times && r.times.cookMinutes != null && Number.isFinite(Number(r.times.cookMinutes)) ? Number(r.times.cookMinutes) : null;
+    return prep === null && cook === null ? null : (prep || 0) + (cook || 0);
+  }
   function categoryOptions(selected = '') {
     const list = [...categories]; if (selected && !list.includes(selected)) list.push(selected);
     return list.map(c => `<option value="${escapeHtml(c)}" ${c === selected ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('');
@@ -86,12 +104,15 @@
   }
   function cardMarkup(r) {
     const image = r.coverImage ? `<div class="card-image"><img src="${r.coverImage}" alt="" loading="lazy"></div>` : '<div class="card-image placeholder" aria-hidden="true">✳</div>';
-    return `<article class="recipe-card" data-open="${escapeHtml(r.id)}" tabindex="0" role="button" aria-label="${escapeHtml(r.name)} öffnen">${image}<div class="card-body"><div class="card-top"><span class="category">${escapeHtml(r.category)}</span><button class="heart-button ${r.favorite ? 'active' : ''}" data-favorite="${escapeHtml(r.id)}" aria-label="${r.favorite ? 'Aus Favoriten entfernen' : 'Als Favorit markieren'}">${r.favorite ? '♥' : '♡'}</button></div><h3>${escapeHtml(r.name)}</h3><p>${escapeHtml(r.description || r.tags?.slice(0, 3).join(' · ') || '')}</p><div class="card-meta"><span>${r.servings ? r.servings + ' Portionen' : 'Portionen offen'} · ${r.ingredients.length} Zutaten</span><span class="status-pill">${statusLabel(r.status)}</span><span class="completeness-pill">${isComplete(r) ? 'Vollständig' : 'Unvollständig'}</span></div></div></article>`;
+    const minutes = totalTime(r);
+    const meta = (minutes !== null ? `<span>◷ ${minutes} Min.</span>` : '') + (r.servings ? `<span>♧ ${r.servings} Portionen</span>` : '');
+    return `<article class="recipe-card" data-open="${escapeHtml(r.id)}" tabindex="0" role="button" aria-label="${escapeHtml(r.name)} öffnen">${image}<div class="card-body"><div class="card-top"><span class="category">${categoryIcon(r.category)}<span>${escapeHtml(r.category)}</span></span><button class="heart-button ${r.favorite ? 'active' : ''}" data-favorite="${escapeHtml(r.id)}" aria-label="${r.favorite ? 'Aus Favoriten entfernen' : 'Als Favorit markieren'}">${r.favorite ? '♥' : '♡'}</button></div><h3>${escapeHtml(r.name)}</h3><div class="card-meta">${meta}</div></div></article>`;
   }
   function renderAll() {
     const sorted = [...recipes];
     $('quickStats').innerHTML = `<div class="stat-card"><strong>${recipes.length}</strong><span>Rezepte insgesamt</span></div><div class="stat-card"><strong>${recipes.filter(r => r.favorite).length}</strong><span>Favoriten</span></div><div class="stat-card"><strong>${recipes.filter(isComplete).length}</strong><span>Vollständige Rezepte</span></div>`;
     const recent = sorted.slice(0, 4); $('recentGrid').innerHTML = recent.map(cardMarkup).join(''); $('recentEmpty').hidden = recipes.length > 0;
+    const ideas = sorted.filter(r => r.status === 'idea').slice(0, 4); $('homeIdeas').innerHTML = ideas.map(cardMarkup).join(''); $('ideasEmpty').hidden = ideas.length > 0;
     const fav = sorted.filter(r => r.favorite).slice(0, 4); $('homeFavorites').innerHTML = fav.map(cardMarkup).join(''); $('favoritesEmpty').hidden = fav.length > 0;
     const query = $('searchInput').value.trim().toLocaleLowerCase('de');
     const cat = $('categoryFilter').value; const status = $('statusFilter').value; const onlyFav = $('favoritesOnly').checked; const sort = $('sortSelect').value;
@@ -105,7 +126,7 @@
     $('storageInfo').textContent = `${recipes.length} Rezepte werden lokal in diesem Browser gespeichert. Bilder und Galerien sind in den Rezeptdaten enthalten.`;
   }
   function renderCategoryList() {
-    $('categoryList').innerHTML = categories.map(c => `<div class="category-row"><span>${escapeHtml(c)}</span><span><button data-rename-category="${escapeHtml(c)}">Umbenennen</button><button class="delete" data-delete-category="${escapeHtml(c)}">Löschen</button></span></div>`).join('');
+    $('categoryList').innerHTML = categories.map(c => `<div class="category-row"><span class="category-row-name">${categoryIcon(c)}<span>${escapeHtml(c)}</span></span><span><button data-rename-category="${escapeHtml(c)}">Umbenennen</button><button class="delete" data-delete-category="${escapeHtml(c)}">Löschen</button></span></div>`).join('');
   }
   function switchView(view) {
     document.querySelectorAll('.view').forEach(el => el.classList.toggle('active-view', el.id === `${view}View`));
@@ -116,6 +137,7 @@
   function openNewRecipe() {
     $('recipeForm').reset(); $('recipeId').value = ''; $('recipeServings').value = 4;
     $('formTitle').textContent = 'Neues Rezept'; $('recipeStatus').value = 'recipe';
+    $('recipePrepMinutes').value = ''; $('recipeCookMinutes').value = '';
     $('recipeCategory').innerHTML = categoryOptions(categories[0]); editingImages = {cover:null, gallery:[]};
     $('currentImages').innerHTML = ''; $('recipeDialog').showModal();
   }
@@ -123,6 +145,7 @@
     const r = recipes.find(x => x.id === id); if (!r) return;
     $('recipeId').value = r.id; $('recipeName').value = r.name; $('recipeCategory').innerHTML = categoryOptions(r.category);
     $('recipeStatus').value = r.status; $('recipeServings').value = r.servings || 4; $('recipeTags').value = (r.tags || []).join(', ');
+    $('recipePrepMinutes').value = r.times?.prepMinutes ?? ''; $('recipeCookMinutes').value = r.times?.cookMinutes ?? '';
     $('recipeDescription').value = r.description || '';
     $('recipeIngredients').value = r.ingredients.map(i => `${i.quantity ?? ''} | ${i.unit || ''} | ${i.name}${i.notes ? ` (${i.notes})` : ''}`).join('\n');
     $('recipeSteps').value = r.steps.map(s => s.instruction).join('\n');
@@ -159,7 +182,7 @@
     const coverFile = $('coverFile').files[0]; if (coverFile) cover = await imageToDataUrl(coverFile);
     for (const file of $('galleryFiles').files) gallery.push(await imageToDataUrl(file));
     if (!cover && gallery.length) cover = gallery.shift();
-    const raw = {id,name:$('recipeName').value,category:$('recipeCategory').value,status:$('recipeStatus').value,servings:Number($('recipeServings').value),tags:$('recipeTags').value.split(',').map(s => s.trim()).filter(Boolean),description:$('recipeDescription').value,ingredients:parseIngredientLines($('recipeIngredients').value),steps:$('recipeSteps').value.split('\n').map((instruction,i) => ({number:i + 1,instruction})),favorite:old?.favorite || false,source:old?.source || {},createdAt:old?.createdAt || new Date().toISOString(),coverImage:cover,gallery};
+    const raw = {id,name:$('recipeName').value,category:$('recipeCategory').value,status:$('recipeStatus').value,servings:Number($('recipeServings').value),times:{prepMinutes:$('recipePrepMinutes').value === '' ? null : Number($('recipePrepMinutes').value),cookMinutes:$('recipeCookMinutes').value === '' ? null : Number($('recipeCookMinutes').value)},tags:$('recipeTags').value.split(',').map(s => s.trim()).filter(Boolean),description:$('recipeDescription').value,ingredients:parseIngredientLines($('recipeIngredients').value),steps:$('recipeSteps').value.split('\n').map((instruction,i) => ({number:i + 1,instruction})),favorite:old?.favorite || false,source:old?.source || {},createdAt:old?.createdAt || new Date().toISOString(),coverImage:cover,gallery};
     await put(normalizeRecipe(raw)); $('recipeDialog').close(); await refresh(); notify('Rezept gespeichert.');
   }
   function formatQuantity(value) { return Number.isInteger(value) ? String(value) : String(Math.round(value * 100) / 100).replace('.', ','); }
@@ -169,7 +192,7 @@
     const steps = r.steps.map(s => `<li>${escapeHtml(s.instruction)}</li>`).join('');
     const cover = `<div class="detail-cover-wrap">${r.coverImage ? `<img class="detail-cover" src="${r.coverImage}" alt="${escapeHtml(r.name)}">` : '<div class="detail-cover detail-cover-placeholder" aria-hidden="true">✳</div>'}<div class="detail-cover-actions"><button type="button" class="button secondary" data-change-cover="${escapeHtml(r.id)}">${r.coverImage ? 'Foto ändern' : 'Foto hinzufügen'}</button><input id="detailCoverFile" type="file" accept="image/*" hidden></div></div>`;
     const gallery = (r.gallery || []).map(src => `<img src="${src}" alt="Weitere Ansicht von ${escapeHtml(r.name)}">`).join('');
-    $('detailContent').innerHTML = `${cover}<div class="detail-inner"><div class="detail-header"><div><p class="eyebrow">${escapeHtml(r.category)} · ${statusLabel(r.status)}</p><h2>${escapeHtml(r.name)}</h2></div><button class="icon-button" data-close="detailDialog" aria-label="Schließen">×</button></div><p class="detail-meta">${r.servings || '–'} Portionen · ${r.ingredients.length} Zutaten${r.tags.length ? ' · ' + r.tags.map(escapeHtml).join(' · ') : ''}</p><p class="detail-description">${escapeHtml(r.description)}</p>${gallery ? `<div class="detail-gallery">${gallery}</div>` : ''}<div class="detail-columns"><section><h3>Zutaten</h3><label class="serving-control">Portionen <input id="detailServings" type="number" min="1" max="100" value="${r.servings || 4}"></label><ul class="ingredient-list" id="scaledIngredients">${ingredients}</ul></section><section><h3>Zubereitung</h3><ol class="step-list">${steps || '<li class="muted">Noch keine Zubereitungsschritte hinterlegt.</li>'}</ol></section></div><div class="detail-actions"><button class="button secondary" data-share="${escapeHtml(r.id)}">↗ Teilen</button><button class="button secondary" data-edit="${escapeHtml(r.id)}">Bearbeiten</button><button class="button secondary" data-toggle-favorite="${escapeHtml(r.id)}">${r.favorite ? '♥ Favorit' : '♡ Favorit'}</button><button class="button secondary" data-delete="${escapeHtml(r.id)}">Löschen</button></div></div>`;
+    $('detailContent').innerHTML = `${cover}<div class="detail-inner"><div class="detail-header"><div><p class="eyebrow">${escapeHtml(r.category)} · ${statusLabel(r.status)}</p><h2>${escapeHtml(r.name)}</h2></div><button class="icon-button" data-close="detailDialog" aria-label="Schließen">×</button></div><p class="detail-meta">${r.servings || '–'} Portionen · ${r.ingredients.length} Zutaten${totalTime(r) !== null ? ' · ' + totalTime(r) + ' Min.' : ''}${r.tags.length ? ' · ' + r.tags.map(escapeHtml).join(' · ') : ''}</p><p class="detail-description">${escapeHtml(r.description)}</p>${gallery ? `<div class="detail-gallery">${gallery}</div>` : ''}<div class="detail-columns"><section><h3>Zutaten</h3><label class="serving-control">Portionen <input id="detailServings" type="number" min="1" max="100" value="${r.servings || 4}"></label><ul class="ingredient-list" id="scaledIngredients">${ingredients}</ul></section><section><h3>Zubereitung</h3><ol class="step-list">${steps || '<li class="muted">Noch keine Zubereitungsschritte hinterlegt.</li>'}</ol></section></div><div class="detail-actions"><button class="button secondary" data-share="${escapeHtml(r.id)}">↗ Teilen</button><button class="button secondary" data-edit="${escapeHtml(r.id)}">Bearbeiten</button><button class="button secondary" data-toggle-favorite="${escapeHtml(r.id)}">${r.favorite ? '♥ Favorit' : '♡ Favorit'}</button><button class="button secondary" data-delete="${escapeHtml(r.id)}">Löschen</button></div></div>`;
     $('detailDialog').showModal();
     $('detailCoverFile').addEventListener('change', async event => {
       const file = event.target.files[0]; if (!file) return;

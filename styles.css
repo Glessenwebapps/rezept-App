@@ -14,3 +14,11 @@
 .detail-cover-actions{position:absolute;right:16px;bottom:14px}
 .detail-cover-actions .button{box-shadow:0 2px 12px #20352822}
 @media(max-width:650px){.start-primary-action{margin:-7px 0 23px}.start-primary-action .button{width:100%;min-height:46px}.choice-actions{grid-template-columns:1fr}}
+/* Release 0.3.1 – category icon system and focused recipe-card metadata */
+.category{display:inline-flex;align-items:center;gap:7px;text-transform:none;letter-spacing:0;font-size:11px}
+.category-icon{width:29px;height:29px;flex:0 0 29px;border:1px solid #a9bea9;border-radius:50%;display:inline-grid;place-items:center;color:var(--accent);background:#f8fbf7}
+.category-icon svg{width:17px;height:17px;display:block}
+.category-row-name{display:inline-flex;align-items:center;gap:9px}
+.card-meta{justify-content:flex-start;align-items:center;gap:14px;flex-wrap:wrap;font-size:11px;padding-top:12px;margin-top:auto}
+.card-meta span{white-space:nowrap}
+@media(max-width:650px){.category-icon{width:26px;height:26px;flex-basis:26px}.category-icon svg{width:15px;height:15px}.card-meta{gap:9px;font-size:10px}}

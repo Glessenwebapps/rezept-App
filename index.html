@@ -32,6 +32,7 @@
         <div class="start-primary-action"><button class="button primary" id="newRecipeBtn">＋ Neues Rezept</button></div>
         <div class="quick-stats" id="quickStats"></div>
         <section class="home-section"><div class="section-heading"><div><p class="eyebrow">WEITERENTDECKEN</p><h2>Zuletzt hinzugefügt</h2></div><button class="text-button" data-view="recipes">Alle Rezepte <span>→</span></button></div><div id="recentGrid" class="recipe-grid"></div><p id="recentEmpty" class="empty-hint" hidden>Noch keine Rezepte vorhanden. Füge dein erstes Rezept hinzu.</p></section>
+        <section class="home-section"><div class="section-heading"><div><p class="eyebrow">VORGEMERKT</p><h2>Rezeptideen</h2></div><button class="text-button" data-view="recipes">Alle Rezepte <span>→</span></button></div><div id="homeIdeas" class="recipe-grid"></div><p id="ideasEmpty" class="empty-hint" hidden>Hier erscheinen Rezepte mit dem Status „Idee“.</p></section>
         <section class="home-section"><div class="section-heading"><div><p class="eyebrow">DEINE AUSWAHL</p><h2>Favoriten</h2></div><button class="text-button" data-view="favorites">Alle Favoriten <span>→</span></button></div><div id="homeFavorites" class="recipe-grid"></div><p id="favoritesEmpty" class="empty-hint" hidden>Markiere Rezepte mit dem Herz, um sie hier zu sammeln.</p></section>
       </section>
       <section id="recipesView" class="view">
@@ -50,11 +51,11 @@
           <section class="settings-card"><div class="settings-icon">↥</div><div><h2>Backup &amp; Wiederherstellung</h2><p>Sichere deine Rezepte inklusive Titelbilder und Galerie oder stelle ein vorhandenes Backup wieder her.</p></div><div class="settings-actions"><button class="button primary" id="backupBtn">Backup erstellen</button><button class="button secondary" id="restoreBtn">Backup wiederherstellen</button><input id="restoreFile" type="file" accept=".json,application/json" hidden></div></section>
           <section class="settings-card"><div class="settings-icon">✎</div><div><h2>Kategorien verwalten</h2><p>Die sechs Startkategorien kannst du jederzeit umbenennen oder ergänzen.</p></div><form id="categoryForm" class="category-add"><input id="newCategory" maxlength="40" placeholder="Neue Kategorie" aria-label="Neue Kategorie"><button class="button primary" type="submit">Hinzufügen</button></form><div id="categoryList" class="category-list"></div></section>
           <section class="settings-card"><div class="settings-icon">◷</div><div><h2>Speicher &amp; Datenschutz</h2><p id="storageInfo">Rezepte werden lokal in diesem Browser gespeichert.</p><p class="small-note">Es gibt kein Benutzerkonto und keinen Server-Sync. Bei Gerätewechsel oder Löschen der Browserdaten benötigst du ein Backup.</p></div></section>
-          <section class="settings-card app-info"><div class="settings-icon">❋</div><div><h2>Über Jakobs Rezeptbuch</h2><p>Version 0.3.0 · Lokale Rezeptverwaltung</p><p class="small-note">Die App ist eine statische Web-App. Deine Rezeptdaten bleiben auf deinem Gerät.</p></div></section>
+          <section class="settings-card app-info"><div class="settings-icon">❋</div><div><h2>Über Jakobs Rezeptbuch</h2><p>Version 0.3.1 · Lokale Rezeptverwaltung</p><p class="small-note">Die App ist eine statische Web-App. Deine Rezeptdaten bleiben auf deinem Gerät.</p></div></section>
         </div>
         <p id="settingsStatus" class="settings-status" role="status"></p>
       </section>
-      <footer class="app-footer"><span id="status" role="status">Bereit</span><span>Jakobs Rezeptbuch · 0.3.0</span></footer>
+      <footer class="app-footer"><span id="status" role="status">Bereit</span><span>Jakobs Rezeptbuch · 0.3.1</span></footer>
     </main>
   </div>
   <nav class="mobile-nav" aria-label="Hauptnavigation"><button class="mobile-nav-item active" data-view="start"><span>⌂</span>Start</button><button class="mobile-nav-item" data-view="recipes"><span>▤</span>Rezepte</button><button class="mobile-nav-item" data-view="favorites"><span>♡</span>Favoriten</button><button class="mobile-nav-item" data-view="settings"><span>⚙</span>Einstellungen</button></nav>
@@ -69,6 +70,7 @@
       <label>Rezeptname<input id="recipeName" required maxlength="120" placeholder="Wie heißt das Gericht?"></label>
       <div class="form-row"><label>Kategorie<select id="recipeCategory" required></select></label><label>Status<select id="recipeStatus"><option value="idea">Idee</option><option value="recipe" selected>Rezept vorhanden</option><option value="tried">Ausprobiert</option></select></label></div>
       <div class="form-row"><label>Portionen<input id="recipeServings" type="number" min="1" max="100" value="4"></label><label>Tags<input id="recipeTags" placeholder="z. B. schnell, vegetarisch"></label></div>
+      <div class="form-row"><label>Vorbereitung (Min.)<input id="recipePrepMinutes" type="number" min="0" max="1440" placeholder="Optional"></label><label>Garzeit (Min.)<input id="recipeCookMinutes" type="number" min="0" max="1440" placeholder="Optional"></label></div>
       <label>Beschreibung<textarea id="recipeDescription" rows="2" placeholder="Kurze Beschreibung (optional)"></textarea></label>
       <label>Zutaten <span class="hint">Eine Zutat pro Zeile: Menge | Einheit | Name. Beispiel: 200 | g | Mehl</span><textarea id="recipeIngredients" rows="6" placeholder="200 | g | Mehl&#10;2 | Stück | Eier"></textarea></label>
       <label>Zubereitung <span class="hint">Ein Schritt pro Zeile</span><textarea id="recipeSteps" rows="6" placeholder="Zutaten vorbereiten.&#10;Alles vermengen und garen."></textarea></label>

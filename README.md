@@ -1,4 +1,4 @@
-# Jakobs Rezeptbuch – v0.3.0
+# Jakobs Rezeptbuch – v0.3.1
 
 Statische, lokale Rezept-App. Kein Login, kein Backend und keine automatische Cloud-Synchronisierung.
 
